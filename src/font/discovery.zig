@@ -322,7 +322,7 @@ pub const Discovery = struct {
         ft_face: ft.FT_Face,
         /// Owned, NUL-terminated file path (also the cache key).
         file: [:0]u8,
-        index: i64,
+        index: ft.FT_Long,
     };
 
     /// Load the host fontconfig configuration with all fonts
@@ -491,7 +491,7 @@ fn isEmojiCp(cp: u21) bool {
         defer fc.FcFontSetDestroy(set);
     const want_color = isEmojiCp(cp);
     var first_file: ?[]const u8 = null;
-    var first_index: i64 = 0;
+    var first_index: ft.FT_Long = 0;
     var i: c_int = 0;
     while (i < set.*.nfont) : (i += 1) {
         const cand = set.*.fonts[@intCast(i)] orelse continue;
@@ -517,7 +517,7 @@ fn isEmojiCp(cp: u21) bool {
 
     /// Load (or reuse) the face at file+index. The path is duplicated into
     /// owned storage; `file` itself may be borrowed pattern memory.
-    fn loadFace(self: *Discovery, file: []const u8, index: i64) !Face {
+    fn loadFace(self: *Discovery, file: []const u8, index: ft.FT_Long) !Face {
         for (self.faces.items) |rec| {
             if (rec.index == index and std.mem.eql(u8, rec.file, file))
                 return .{ .ft_face = rec.ft_face };

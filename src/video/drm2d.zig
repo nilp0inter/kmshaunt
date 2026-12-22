@@ -673,7 +673,7 @@ pub const Drm2d = struct {
 
     /// Cookie returned verbatim in flip events; matched together with
     /// crtc_id so events for other CRTCs (or after unbind) are ignored.
-    const flip_cookie: u64 = 0x4B4D_5348_4155_4E54; // "KMSHAUNT"
+    const flip_cookie: u64 = if (@sizeOf(usize) == 4) 0x0000_0000_4155_4E54 else 0x4B4D_5348_4155_4E54;
 
     /// One modeset connector: its CRTC, mode and double-buffer pair
     /// (recipes §4.5: exactly two buffers per display), plus the per-CRTC
@@ -2050,7 +2050,7 @@ pub const libdrm = struct {
     }
 
     fn pageFlip(_: ?*anyopaque, fd: i32, crtc_id: u32, fb_id: u32, flags: u32, user_data: u64) !void {
-        try kmsError(c.drmModePageFlip(fd, crtc_id, fb_id, flags, @ptrFromInt(user_data)));
+        try kmsError(c.drmModePageFlip(fd, crtc_id, fb_id, flags, @ptrFromInt(@as(usize, @truncate(user_data)))));
     }
 
     fn connectorSetProperty(_: ?*anyopaque, fd: i32, connector_id: u32, prop_id: u32, value: u64) !void {
