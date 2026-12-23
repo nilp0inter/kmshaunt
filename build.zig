@@ -186,12 +186,15 @@ fn translateC(
     return t;
 }
 
-/// `-I` directories from `pkg-config --cflags-only-I <pkg>`. Empty when
-/// pkg-config or the .pc file is unavailable: the headers may still sit on
-/// the default search path (non-Nix hosts).
+/// `-I` directories from `<pkg-config> --cflags-only-I <pkg>`, where the
+/// tool comes from `PKG_CONFIG` when set (cross builds install it as
+/// `$target-pkg-config`) and `pkg-config` otherwise. Empty when the tool
+/// or the .pc file is unavailable: the headers may still sit on the
+/// default search path (non-Nix hosts).
 fn pkgConfigIncludePaths(b: *std.Build, pkg: []const u8) []const []const u8 {
+    const exe = b.graph.environ_map.get("PKG_CONFIG") orelse "pkg-config";
     const result = std.process.run(b.allocator, b.graph.io, .{
-        .argv = &.{ "pkg-config", "--cflags-only-I", pkg },
+        .argv = &.{ exe, "--cflags-only-I", pkg },
     }) catch return &.{};
     if (result.term != .exited or result.term.exited != 0) return &.{};
     var dirs: std.ArrayList([]const u8) = .empty;

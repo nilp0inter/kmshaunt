@@ -1182,7 +1182,7 @@ pub const CpuRenderer = struct {
             if (fc.FcCharSetHasChar(cand_cs, cp) == fc.FcFalse) continue;
             if (patternIsEmoji(cand) != (want == .emoji)) continue;
             const file = fcPatternString(cand, fc.FC_FILE) catch continue;
-            const index: i64 = fcPatternInt(cand, fc.FC_INDEX) catch 0;
+            const index: ft.FT_Long = fcPatternInt(cand, fc.FC_INDEX) catch 0;
             // Reuse Discovery's handle for the same file+index when it
             // already owns one (a single FT_Face per font).
             for (self.discovery.faces.items) |rec| {
@@ -2019,7 +2019,7 @@ const CompositeCache = struct {
         h.update(std.mem.asBytes(&key.glyph.flags));
         h.update(std.mem.asBytes(&key.fg));
         h.update(std.mem.asBytes(&key.bg));
-        return &self.slots[h.final() & (slot_count - 1)];
+        return &self.slots[@intCast(h.final() & (slot_count - 1))];
     }
 
     /// Claim a slot for a key, evicting (and freeing) whatever it held.

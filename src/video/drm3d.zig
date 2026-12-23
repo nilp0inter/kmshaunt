@@ -699,7 +699,7 @@ pub const Drm3d = struct {
     presented_tex: u32 = 0,
     presented_image: ?EglImage = null,
 
-    const flip_cookie: u64 = 0x4B4D_5348_4155_4E54; // "KMSHAUNT"
+    const flip_cookie: u64 = if (@sizeOf(usize) == 4) 0x0000_0000_4155_4E54 else 0x4B4D_5348_4155_4E54;
 
     const Active = struct {
         connector_id: u32,

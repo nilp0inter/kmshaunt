@@ -1576,7 +1576,9 @@ const Console = struct {
         const stretch = burstStretchNs(self.frame_cost_ns, self.frameIntervalNs());
         self.frame_due_ns = t2 + @as(i64, @intCast(stretch));
         self.dirty = false;
-        self.full_redraw = false;
+        // 32-bit consoles (gma500 + dumb buffers): band-limited partial
+        // flips leave stale rows on screen; present full frames instead.
+        self.full_redraw = @sizeOf(usize) == 4;
     }
 
     /// Present the shadow canvas into one output's back buffer through its

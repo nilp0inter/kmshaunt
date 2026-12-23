@@ -428,7 +428,7 @@ comptime {
 // Selection values (§6.1) -- frozen layouts, cast-compatible with the C API
 // ---------------------------------------------------------------------------
 
-/// Untracked grid reference (grid_ref.h:107, frozen 16 bytes). Valid only
+/// Untracked grid reference (grid_ref.h:107, native C ABI). Valid only
 /// until the next mutating terminal call; install selections built from
 /// refs with Vt.setSelection, which copies them into tracked state.
 pub const GridRef = extern struct {
@@ -437,7 +437,7 @@ pub const GridRef = extern struct {
     y: u16 = 0,
 };
 
-/// Frozen 40-byte selection (selection.h:210). `start` may come after `end`
+/// Native C ABI selection (selection.h:210). `start` may come after `end`
 /// (upward drag); `rectangle` = block selection between opposite corners.
 pub const Selection = extern struct {
     start: GridRef = .{},
@@ -446,9 +446,9 @@ pub const Selection = extern struct {
 };
 
 comptime {
-    if (@sizeOf(GridRef) != @sizeOf(c.GhosttyGridRef) or @sizeOf(GridRef) != 16)
+    if (@sizeOf(GridRef) != @sizeOf(c.GhosttyGridRef) or @sizeOf(GridRef) != 2 * @sizeOf(usize))
         @compileError("GridRef layout drift");
-    if (@sizeOf(Selection) != @sizeOf(c.GhosttySelection) or @sizeOf(Selection) != 40)
+    if (@sizeOf(Selection) != @sizeOf(c.GhosttySelection) or @sizeOf(Selection) != 5 * @sizeOf(usize))
         @compileError("Selection layout drift");
     if (@offsetOf(Selection, "rectangle") != @offsetOf(c.GhosttySelection, "rectangle"))
         @compileError("Selection layout drift");
